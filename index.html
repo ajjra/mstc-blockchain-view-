@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MST Blockchain (MSTC) - പ്രവർത്തന രീതി</title>
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: #151c2c;
+            --accent: #00d4ff;
+            --accent-green: #00e676;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        header {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(180deg, #10192e 0%, var(--bg-color) 100%);
+            border-bottom: 1px solid #1e293b;
+        }
+        header h1 {
+            color: var(--accent);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            text-align: center;
+        }
+        .stat-card h3 {
+            color: var(--accent);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .stat-card p {
+            color: var(--text-muted);
+            margin: 0.5rem 0 0;
+            font-size: 0.9rem;
+        }
+        .section-card {
+            background: var(--card-bg);
+            padding: 1.8rem;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+            margin-bottom: 2rem;
+        }
+        .section-card h2 {
+            color: var(--accent);
+            margin-top: 0;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 0.5rem;
+        }
+        /* Interactive Simulator */
+        .sim-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        input {
+            background: #0b0f19;
+            border: 1px solid #334155;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            flex: 1;
+            min-width: 150px;
+        }
+        button {
+            background: var(--accent);
+            color: #0b0f19;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .blockchain-view {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 1rem 0;
+            align-items: center;
+        }
+        .block {
+            min-width: 210px;
+            background: #0b0f19;
+            border: 2px solid var(--accent-green);
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 0.85rem;
+        }
+        .block h4 {
+            margin: 0 0 8px 0;
+            color: var(--accent-green);
+        }
+        .arrow {
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+        .status-msg {
+            color: var(--accent-green);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            min-height: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        .feature-box {
+            background: #0b0f19;
+            padding: 1.2rem;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+        }
+        .feature-box h3 {
+            color: var(--accent-green);
+            margin-top: 0;
+        }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>MST Blockchain (MSTC)</h1>
+    <p>ലളിതമായി മനസ്സിലാക്കാൻ ഒരു ഇന്ററാക്റ്റീവ് ഗൈഡ്</p>
+</header>
+
+<div class="container">
+    <!-- Quick Facts -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Layer 1</h3>
+            <p>EVM-Compatible നെറ്റ്‌വർക്ക്</p>
+        </div>
+        <div class="stat-card">
+            <h3>PoSA</h3>
+            <p>Proof of Stake Authority</p>
+        </div>
+        <div class="stat-card">
+            <h3>~3.0s</h3>
+            <p>ശരാശരി ബ്ലോക്ക് സമയം</p>
+        </div>
+        <div class="stat-card">
+            <h3>0.001 MSTC</h3>
+            <p>കുറഞ്ഞ ട്രാൻസാക്ഷൻ ഫീസ്</p>
+        </div>
+    </div>
+
+    <!-- Interactive Simulator -->
+    <div class="section-card">
+        <h2>ലൈവ് സിമുലേറ്റർ: ഒരു ബ്ലോക്ക് എങ്ങനെ ഉണ്ടാകുന്നു?</h2>
+        <p>താഴെ ഒരു ഇടപാട് (Transaction) വിവരങ്ങൾ നൽകി <strong>"Send Transaction"</strong> ക്ലിക്ക് ചെയ്യൂ. വാലിഡേറ്റർ അത് പരിശോധിച്ച് പുതിയ ബ്ലോക്കായി ശൃംഖലയിൽ (Chain) ചേർക്കുന്നത് കാണാം:</p>
+        
+        <div class="sim-controls">
+            <input type="text" id="sender" placeholder="അയയ്ക്കുന്നയാൾ (ഉദാ: Arun)" value="Arun">
+            <input type="text" id="receiver" placeholder="ലഭിക്കുന്നയാൾ (ഉദാ: Meera)" value="Meera">
+            <input type="number" id="amount" placeholder="MSTC തുക" value="10">
+            <button onclick="addTransaction()">Send Transaction</button>
+        </div>
+        <div id="status" class="status-msg"></div>
+
+        <div class="blockchain-view" id="chain">
+            <!-- Blocks will appear here -->
+        </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="section-card">
+        <h2>MST Blockchain-ന്റെ പ്രധാന സാങ്കേതികവിദ്യകൾ</h2>
+        <div class="grid-3">
+            <div class="feature-box">
+                <h3>1. SARAL Protocol</h3>
+                <p>സീഡ് ഫ്രേസുകളുടെ (Seed phrases) സങ്കീർണ്ണതയില്ലാതെ മൊബൈൽ നമ്പർ അല്ലെങ്കിൽ Google/Social ലോഗിൻ വഴി വേഗത്തിൽ Web3-ലേക്ക് എത്താൻ സഹായിക്കുന്നു.</p>
+            </div>
+            <div class="feature-box">
+                <h3>2. WASMify</h3>
+                <p>WebAssembly ഉപയോഗിച്ച് പഴയ Web2 ആപ്ലിക്കേഷനുകളുടെ ലോജിക് സുരക്ഷിതമായി ബ്ലോക്ക്ചെയിനുമായി ബന്ധിപ്പിക്കാനുള്ള സാങ്കേതികവിദ്യ.</p>
+            </div>
+            <div class="feature-box">
+                <h3>3. FortunX</h3>
+                <p>ഗെയിമുകൾക്കും നറുക്കെടുപ്പുകൾക്കും കൃത്രിമത്വമില്ലാത്ത റാൻഡം നമ്പറുകൾ (Commit-reveal) നൽകുന്ന പ്രോട്ടോക്കോൾ.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fractional Nodes -->
+    <div class="section-card">
+        <h2>Validator & Fractional Nodes</h2>
+        <p>സാധാരണ ബ്ലോക്ക്ചെയിനുകളിൽ വലിയ തുക മുടക്കി മാത്രമേ വാലിഡേറ്റർ ആകാൻ കഴിയൂ. എന്നാൽ MST Blockchain-ൽ <strong>PoSA കൺസെൻസസും</strong> ഫ്രാക്ഷണൽ നോഡ് (Fractional Node) സംവിധാനവും വഴി ചെറിയ പങ്കാളിത്തത്തിലൂടെയും നെറ്റ്‌വർക്കിന്റെ സുരക്ഷയിൽ പങ്കാളികളാകാൻ കഴിയും.</p>
+        <p><strong>പ്രധാന ഉൽപ്പന്നങ്ങൾ:</strong> BridgeKey (വാലറ്റ്), MST Explorer (mstscan.com), ProofEasy (രേഖാ പരിശോധന), ChainPay (പേയ്‌മെന്റ് ഗേറ്റ്‌വേ).</p>
+    </div>
+</div>
+
+<footer>
+    വിദ്യാഭ്യാസ ആവശ്യങ്ങൾക്കായി നിർമ്മിച്ച MST Blockchain (MSTC) സിമുലേഷൻ സൈറ്റ്.
+</footer>
+
+<script>
+    let blocks = [
+        {
+            index: 1,
+            hash: "0x8a4f...9c12",
+            prevHash: "0x0000...0000",
+            tx: "Genesis Block (നെറ്റ്‌വർക്ക് ആരംഭം)",
+            validator: "MST Validator #01"
+        }
+    ];
+
+    function generateHash() {
+        return "0x" + Math.random().toString(16).substring(2, 6) + "..." + Math.random().toString(16).substring(2, 6);
+    }
+
+    function renderChain() {
+        const chainEl = document.getElementById("chain");
+        chainEl.innerHTML = "";
+        blocks.forEach((block, i) => {
+            const blockDiv = document.createElement("div");
+            blockDiv.className = "block";
+            blockDiv.innerHTML = `
+                <h4>Block #${block.index}</h4>
+                <div><strong>Validator:</strong> ${block.validator}</div>
+                <div><strong>Tx:</strong> ${block.tx}</div>
+                <div><strong>Hash:</strong> ${block.hash}</div>
+                <div><strong>Prev:</strong> ${block.prevHash}</div>
+            `;
+            chainEl.appendChild(blockDiv);
+
+            if (i < blocks.length - 1) {
+                const arrow = document.createElement("div");
+                arrow.className = "arrow";
+                arrow.innerHTML = "→";
+                chainEl.appendChild(arrow);
+            }
+        });
+    }
+
+    function addTransaction() {
+        const sender = document.getElementById("sender").value || "User A";
+        const receiver = document.getElementById("receiver").value || "User B";
+        const amount = document.getElementById("amount").value || "1";
+        const statusEl = document.getElementById("status");
+
+        statusEl.innerText = "⏳ PoSA Validator ഇടപാട് പരിശോധിക്കുന്നു (3 സെക്കൻഡ്)...";
+
+        setTimeout(() => {
+            const prevBlock = blocks[blocks.length - 1];
+            const validatorNum = Math.floor(Math.random() * 9) + 1;
+            const newBlock = {
+                index: prevBlock.index + 1,
+                hash: generateHash(),
+                prevHash: prevBlock.hash,
+                tx: `${sender} → ${receiver} (${amount} MSTC)`,
+                validator: `MST Validator #0${validatorNum}`
+            };
+            blocks.push(newBlock);
+            renderChain();
+            statusEl.innerText = `✅ Block #${newBlock.index} വിജയകരമായി ചേർത്തു! (Fee: 0.001 MSTC)`;
+        }, 1200);
+    }
+
+    renderChain();
+</script>
+
+</body>
+</html>
